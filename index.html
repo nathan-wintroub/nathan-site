@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nathan Wintroub</title>
+<meta name="claude:search" content="A pixel-art personal website set at a cozy desk at night: a laptop, a mug of black coffee, a manila folder, a stack of books, a handheld game console, a corkboard and a desk lamp. Clicking each object opens a retro window with projects, work experience, games, current classes and contact links. Resembles a 16-bit game room or interactive portfolio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#15111f;--ink:#f2ead8;--dim:#a99fbf;--acc:#f2c14e;--red:#d9483b;--line:#0b0812}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:22px/1.25 "VT323",monospace;overflow-x:clip}
+h1,h2,h3,.px{font-family:"Press Start 2P",monospace;font-weight:400;line-height:1.4}
+a{color:var(--acc)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{max-width:1240px;margin:0 auto;padding:18px 16px 10px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+header h1{margin:0;font-size:clamp(14px,2.4vw,22px);color:var(--ink)}
+header p{margin:0;color:var(--dim)}
+</style>
+<header>
+  <h1>Nathan Wintroub</h1>
+  <p>CS @ University of Michigan · builds web apps &amp; games</p>
+</header>
+
+<style>
+.stage{max-width:1240px;margin:0 auto;padding:0 16px}
+.scene{position:relative;border:4px solid var(--line);box-shadow:0 0 0 4px #2b2140,0 12px 0 4px #0b0812;background:#2b2140}
+canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges}
+.hot{position:absolute;border:0;background:transparent;padding:0}
+.hot:hover,.hot:focus-visible{outline:2px dashed var(--acc);outline-offset:-2px;background:rgba(242,193,78,.08)}
+.hot span{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font:10px "Press Start 2P",monospace;background:var(--line);color:var(--acc);padding:6px 8px;border:2px solid var(--acc);opacity:0;pointer-events:none;transition:opacity .12s}
+.hot:hover span,.hot:focus-visible span{opacity:1}
+.hint{text-align:center;color:var(--dim);margin:22px 0 10px}
+.hint b{color:var(--acc);font-weight:400}
+</style>
+<main class="stage">
+  <div class="scene" id="scene">
+    <canvas id="cv" width="320" height="180" aria-label="Pixel art desk at night with a laptop, coffee mug, folder, books, handheld console, corkboard and lamp"></canvas>
+  </div>
+  <p class="hint">Click things on the desk. Try the <b>folder</b>, the <b>coffee</b>, the <b>lamp</b>.</p>
+</main>
+
+<style>
+.dock{max-width:1240px;margin:0 auto;padding:6px 16px 40px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.dock button{font:11px "Press Start 2P",monospace;background:#2b2140;border:3px solid var(--line);box-shadow:inset -3px -3px 0 #1d1630,inset 3px 3px 0 #43356a;padding:12px 14px;min-height:44px}
+.dock button:hover{background:#3a2c55;color:var(--acc)}
+.dock button:active{box-shadow:inset 3px 3px 0 #1d1630}
+</style>
+<nav class="dock" id="dock" aria-label="Sections"></nav>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,6,16,.72);display:none;place-items:center;padding:16px;z-index:10}
+.ov.on{display:grid}
+.win{width:min(860px,100%);max-height:88vh;display:flex;flex-direction:column;background:#efe6cf;color:#1e1828;border:4px solid var(--line);box-shadow:8px 8px 0 #000;animation:pop .16s steps(3)}
+@keyframes pop{from{transform:scale(.85)}to{transform:none}}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--red);color:#fff;padding:8px 8px 8px 14px;border-bottom:4px solid var(--line)}
+.bar h2{margin:0;font-size:12px}
+.x{background:#efe6cf;color:#1e1828;border:3px solid var(--line);width:40px;height:40px;font:12px "Press Start 2P",monospace}
+.body{overflow:auto;padding:18px}
+.body p{margin:0 0 12px}
+.win.folder{background:#e8b84f}
+.win.folder .bar{background:#c8963e;color:#1e1828}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:16px}
+.card{position:relative;background:#fbf7ea;border:3px solid var(--line);padding:16px 14px 14px;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.card::before{content:"";position:absolute;top:-10px;left:18px;width:10px;height:20px;border:3px solid #8c93a3;border-bottom:0}
+.card h3{margin:0 0 4px;font-size:11px}
+.yr{color:#7a6d8c;font-size:18px}
+.card p{margin:6px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:17px;background:#2b2140;color:#f2ead8;padding:1px 7px}
+.card a,.body a{color:#b2321f}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 14px;margin-bottom:10px}
+.row b{font-weight:400;color:#7a6d8c}
+ul{margin:4px 0 14px;padding-left:1.1em}
+li{margin:3px 0}
+.copy{font:10px "Press Start 2P",monospace;background:var(--acc);border:3px solid var(--line);padding:8px 10px;margin-left:8px}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="wt">
+  <div class="win" id="win">
+    <div class="bar"><h2 id="wt"></h2><button class="x" id="x" aria-label="Close">X</button></div>
+    <div class="body" id="wb"></div>
+  </div>
+</div>
+
+<style>
+footer{text-align:center;color:var(--dim);padding:0 16px 30px;font-size:18px}
+</style>
+<footer>Drawn pixel by pixel · Ann Arbor, MI</footer>
+
+<script>
+{
+const cv=document.getElementById('cv'),g=cv.getContext('2d');
+const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+let lamp=true,t=0;
+
+const stars=[[203,16],[212,30],[224,20],[241,14],[244,34],[268,28],[206,44],[229,40],[262,42],[218,52],[270,16]];
+const city=[[198,58,10,10],[208,54,8,14],[216,60,12,8],[238,52,9,16],[247,57,11,11],[258,50,7,18],[265,58,9,10]];
+const grain=[[6,105,40],[70,109,60],[150,104,50],[230,110,70],[20,121,50],[110,127,40],[190,124,60],[260,131,50],[40,138,70],[150,142,60],[240,140,50]];
+const code=[[4,10,'#c678dd'],[16,18,'#61afef'],[8,22,'#98c379'],[8,14,'#e5c07b'],[4,6,'#c678dd'],[12,26,'#56b6c2'],[12,16,'#98c379'],[8,20,'#61afef']];
+
+function moon(){
+  const rows=[[2,6],[1,8],[0,10],[0,10],[0,10],[0,10],[1,8],[2,6]];
+  rows.forEach(([o,w],i)=>r(252+o,18+i,w,1,'#f3e9c6'));
+  rows.forEach(([o,w],i)=>r(256+o,17+i,Math.max(0,w-3),1,'#0e1a3a'));
+}
+function screen(){
+  r(37,65,58,38,'#0f1a24');
+  code.forEach(([x,w,c],i)=>r(41+x,69+i*4,w,2,c));
+  if(Math.floor(t/4)%2)r(41+26,69+7*4,3,2,'#e6e6e6');
+}
+function draw(){
+  // wall
+  r(0,0,320,100,'#2b2140');
+  for(let x=0;x<320;x+=16)r(x,0,1,100,'#30254a');
+  // window
+  r(194,8,84,66,'#1b1426');r(198,12,76,56,'#0e1a3a');r(198,46,76,22,'#142246');r(198,58,76,10,'#1b2d58');
+  stars.forEach(([x,y],i)=>r(x,y,1,1,(i+Math.floor(t/3))%4?'#cfd8ff':'#3b4a7a'));
+  moon();
+  city.forEach(([x,y,w,h],i)=>{r(x,y,w,h,'#0a0f22');if(i%2)r(x+2,y+3,1,1,'#f2c14e');if(i%3==0)r(x+4,y+6,1,1,'#f2c14e')});
+  r(235,12,2,56,'#1b1426');r(198,39,76,2,'#1b1426');r(190,72,92,4,'#4a3a66');
+  // corkboard
+  r(16,12,64,48,'#5a3d27');r(19,15,58,42,'#b98552');
+  [[24,48],[52,18],[66,50],[40,36],[70,26]].forEach(([x,y])=>r(x,y,1,1,'#9a6b3f'));
+  r(24,19,16,15,'#f4d35e');[23,26,29].forEach(y=>r(26,y,11,1,'#b89a2e'));r(31,18,2,2,'#d9483b');
+  r(44,22,14,14,'#f28aa6');r(46,26,9,1,'#b85570');r(46,29,7,1,'#b85570');r(50,21,2,2,'#2e86ab');
+  r(61,18,13,16,'#7fc8f8');r(63,22,8,1,'#3f7fae');r(63,25,6,1,'#3f7fae');r(66,17,2,2,'#d9483b');
+  r(27,37,18,16,'#eeeae0');r(29,39,14,10,'#3f6fb0');r(29,45,14,4,'#4c8c4a');r(38,40,3,3,'#f2c14e');
+  r(50,40,22,13,'#fbf7ea');[43,46,49].forEach(y=>r(52,y,17,1,'#9b9488'));r(60,39,2,2,'#4c8c4a');
+  // poster
+  r(104,14,40,48,'#1b1426');r(107,17,34,42,'#2a1240');r(107,17,34,10,'#3b1656');
+  [[118,26,12],[116,28,16],[115,30,18],[114,32,20],[114,34,20],[115,36,18]].forEach(([x,y,w],i)=>r(x,y,w,2,['#ffd166','#ffb35c','#ff8f5a','#ff6b6b','#f25f8f','#e0569c'][i]));
+  r(114,38,20,1,'#2a1240');r(114,35,20,1,'#2a1240');
+  r(107,40,34,19,'#12061f');
+  for(let i=0;i<5;i++)r(107,42+i*4,34,1,'#e0569c');
+  [[124,1],[116,1],[132,1],[110,1],[138,1]].forEach(([x])=>r(x,40,1,19,'#7a2f8f'));
+  // desk
+  r(0,100,320,48,'#7a4b2c');r(0,100,320,2,'#94603a');
+  grain.forEach(([x,y,w])=>r(x,y,w,1,'#6b4026'));
+  r(0,148,320,4,'#a06a42');r(0,152,320,28,'#4e2f1c');
+  r(12,156,92,20,'#5c3921');r(12,156,92,1,'#6e4629');r(52,165,12,2,'#c9a26b');
+  r(216,156,92,20,'#5c3921');r(216,156,92,1,'#6e4629');r(256,165,12,2,'#c9a26b');
+  // laptop
+  r(28,114,80,3,'#5e3a22');
+  r(26,106,80,8,'#9aa0ad');r(26,113,80,2,'#6b7180');r(32,108,68,1,'#5d6270');r(32,110,68,1,'#5d6270');r(56,112,20,1,'#7d8392');
+  r(34,62,64,44,'#3a3f4b');r(34,62,64,1,'#555b69');
+  screen();
+  // books
+  r(106,104,36,3,'#5e3a22');
+  r(108,98,32,6,'#c0392b');r(108,100,32,1,'#e05a4a');
+  r(110,92,28,6,'#2e86ab');r(110,94,28,1,'#4fa8cc');
+  r(107,86,30,6,'#f2c14e');r(107,88,30,1,'#fff0a8');
+  r(112,82,22,4,'#4c8c4a');r(112,83,22,1,'#6fb36b');
+  // cactus
+  r(160,104,13,3,'#5e3a22');r(160,95,12,10,'#c0663a');r(160,95,12,2,'#d98458');
+  r(163,82,6,13,'#4c8c4a');r(165,82,1,13,'#6fb36b');r(160,87,3,2,'#4c8c4a');r(160,84,2,4,'#4c8c4a');r(169,89,3,2,'#4c8c4a');r(171,85,2,5,'#4c8c4a');r(166,81,2,1,'#f28aa6');
+  // folder
+  r(130,122,60,18,'#5e3a22');
+  r(127,115,58,22,'#c8963e');r(129,112,18,4,'#c8963e');
+  r(131,114,50,5,'#f5f0e1');r(133,116,40,1,'#bdb5a0');
+  r(127,119,58,19,'#e8b84f');r(127,119,58,1,'#f6d27a');r(127,137,58,1,'#b07f2e');
+  r(142,124,28,8,'#f5f0e1');r(145,126,20,1,'#8a7f6a');r(145,129,14,1,'#8a7f6a');
+  // mug
+  r(200,116,24,3,'#5e3a22');
+  r(202,100,16,17,'#e9e4d8');r(214,100,4,17,'#cfc8b8');r(202,99,16,2,'#ffffff');r(203,99,14,2,'#1a0d08');r(204,99,4,1,'#3a2014');
+  r(202,107,16,2,'#c0392b');
+  r(218,103,4,2,'#e9e4d8');r(220,103,2,9,'#cfc8b8');r(218,110,4,2,'#cfc8b8');
+  for(let k=0;k<3;k++)for(let j=0;j<6;j++){
+    const y=96-((j*3+t+k*5)%18),x=205+k*4+Math.round(Math.sin((y+k*7)/3));
+    g.globalAlpha=Math.max(0,(y-78)/20)*.7;r(x,y,1,2,'#e6e0f5');
+  }
+  g.globalAlpha=1;
+  // handheld
+  r(228,140,22,4,'#5e3a22');
+  r(226,118,22,26,'#8b8fa3');r(226,118,22,1,'#a7abbd');r(229,121,16,12,'#3d4052');r(230,122,14,10,'#9bbc0f');
+  r(233,128,3,2,'#306230');r(238,125,2,2,'#306230');r(231,130,12,1,'#8bac0f');
+  r(229,138,5,1,'#2a2a2a');r(231,136,1,5,'#2a2a2a');r(239,137,2,2,'#c0392b');r(242,135,2,2,'#c0392b');
+  // lamp
+  r(278,106,28,3,'#5e3a22');
+  r(280,103,24,4,'#222');r(280,103,24,1,'#3a3a3a');r(290,58,3,46,'#333');r(266,55,27,3,'#333');
+  r(256,52,18,9,'#c0392b');r(256,52,18,1,'#e05a4a');r(258,61,14,2,'#8e2a20');
+  r(262,63,6,2,lamp?'#fff6c2':'#666');
+  if(lamp){
+    g.fillStyle='rgba(255,226,140,.13)';g.beginPath();g.moveTo(258,64);g.lineTo(272,64);g.lineTo(312,148);g.lineTo(212,148);g.closePath();g.fill();
+  }else{
+    r(0,0,320,180,'rgba(6,4,18,.6)');
+    screen();g.fillStyle='rgba(97,175,239,.07)';g.fillRect(24,56,84,64);
+    r(252,18,10,8,'rgba(243,233,198,.55)');moon();
+  }
+}
+
+const S={
+  projects:{t:'Projects',k:'folder',label:'Projects folder',box:[125,110,64,30],h:()=>`<div class="grid">${P.map(p=>`<article class="card"><h3>${p.n}</h3><div class="yr">${p.y}</div><p>${p.d}</p><div class="chips">${p.s.map(s=>`<span>${s}</span>`).join('')}</div>${p.l?`<p style="margin:10px 0 0"><a href="${p.l[1]}" target="_blank" rel="noopener">${p.l[0]} →</a></p>`:''}</article>`).join('')}</div>`},
+  about:{t:'About me',label:'Black coffee: about me',box:[198,80,28,40],h:()=>`<p>Hey, I'm Nathan. I'm a Computer Science freshman at the University of Michigan (LSA, class of 2030), originally from San Carlos, California.</p><p>I like building things end to end: full-stack web apps, small games with my own pixel art, and tools that make other software safer. I shipped a prediction market to thousands of Deltarune fans, I'm racing friends on a mental-math app I wrote, and I spend a lot of late nights at a desk that looks a lot like this one.</p><p>Outside of code: philosophy, poetry, creative writing, Undertale/Deltarune, and Latin.</p><div class="row"><b>School</b><span>University of Michigan, B.S. Computer Science, exp. May 2030</span></div><div class="row"><b>Before</b><span>Sequoia High School, IB Diploma · dual enrollment at Cañada College (Multivariable Calc, ODEs)</span></div>`},
+  work:{t:'Experience',label:'Laptop: experience',box:[24,60,86,58],h:()=>`<h3 style="font-size:12px;margin:0 0 4px">PeopleOne Health</h3><div class="yr">Product &amp; Technology Intern · Jun – Aug 2026</div><ul><li>Built Amplitude dashboards tracking the enrollment funnel</li><li>Tested Phreesia's Voice AI</li><li>Worked on an Iterable–Zendesk integration</li><li>Evaluated email QA tools</li></ul><h3 style="font-size:12px;margin:18px 0 8px">Toolbox</h3><div class="row"><b>Languages</b><span>Python, JavaScript, C++, GML, Lua, HTML/CSS, SQL</span></div><div class="row"><b>Tools</b><span>Git, Node.js, Supabase, Vercel, Railway, GitHub Actions, GameMaker, Aseprite, Amplitude, Iterable, Zendesk</span></div>`},
+  games:{t:'Games',label:'Handheld: games',box:[224,116,26,30],h:()=>`<div class="grid">${G.map(p=>`<article class="card"><h3>${p.n}</h3><div class="yr">${p.y}</div><p>${p.d}</p><div class="chips">${p.s.map(s=>`<span>${s}</span>`).join('')}</div></article>`).join('')}</div>`},
+  now:{t:'Right now',label:'Books: what I\'m up to',box:[105,80,38,28],h:()=>`<p>Winter 2027 at Michigan:</p><ul><li>EECS 280: Programming and Introductory Data Structures</li><li>EECS 203: Discrete Mathematics</li><li>Math 116: Calculus II</li><li>Latin 102</li></ul><p>On the side: polishing Quotient, and sketching out a Roblox dragon-hunting game.</p><p>Always open to talking about internships, side projects, or a good game jam.</p>`},
+  contact:{t:'Contact',label:'Corkboard: contact',box:[14,10,68,52],h:()=>`<div class="row"><b>Email</b><span>nathan.wintroub@gmail.com <button class="copy" id="cp">Copy</button></span></div><div class="row"><b>LinkedIn</b><span><a href="https://www.linkedin.com/in/nathan-wintroub/" target="_blank" rel="noopener">linkedin.com/in/nathan-wintroub</a></span></div><div class="row"><b>GitHub</b><span><a href="https://github.com/nathan-wintroub" target="_blank" rel="noopener">github.com/nathan-wintroub</a></span></div>`},
+};
+const P=[
+  {n:'DeltaBetting',y:'2026',d:'A virtual-currency prediction market for Deltarune fans. Launched on Reddit and picked up thousands of users, with pari-mutuel live odds and an admin panel for settling markets.',s:['Next.js','Supabase','Vercel'],l:['Source on GitHub','https://github.com/nathan-wintroub/deltabetting']},
+  {n:'Quotient',y:'2026',d:'Mental-math racing: ranked 1v1 matches, a global leaderboard and anti-cheat. Come find me, I\'m "breado".',s:['Web app','Realtime','Render'],l:['Play Quotient','https://quotient-x5az.onrender.com']},
+  {n:'PR Risk Scorer',y:'2026',d:'Scores pull requests for risk using retrieval over past bugs, seeded with 100 Sentry bug reports and wired into CI.',s:['Python','ChromaDB','GitHub Actions','Gemini 2.5 Flash']},
+  {n:'Mochi AI',y:'2026',d:'A health hackathon app with an AI assistant at its core.',s:['Node','Express','OpenAI SDK','DeepSeek','Railway']},
+];
+const G=[
+  {n:'NIGHTWAVE DRIVE',y:'2026',d:'A 3D vaporwave infinite driving game in a single HTML file, with a synth soundtrack generated live.',s:['Three.js','WebAudio']},
+  {n:'Assassinate the Alchemist',y:'Micro Jam · Poison',d:'Made solo in 24 hours, art and animation included.',s:['GameMaker','Aseprite']},
+  {n:'Endless Gladiator',y:'Micro Jam · Ancient',d:'Made solo in 24 hours, art and animation included.',s:['GameMaker','Aseprite']},
+  {n:'Prism Break',y:'Micro Jam · Colors',d:'Made solo in 24 hours, art and animation included.',s:['GameMaker','Aseprite']},
+  {n:'Dante\'s Inferno roguelike',y:'In progress',d:'A roguelike platformer descending through the circles of hell.',s:['GameMaker','GML']},
+];
+
+const scene=document.getElementById('scene'),ov=document.getElementById('ov'),win=document.getElementById('win'),wt=document.getElementById('wt'),wb=document.getElementById('wb'),dock=document.getElementById('dock');
+let last=null;
+function open(k){
+  const s=S[k];last=document.activeElement;
+  wt.textContent=s.t;wb.innerHTML=s.h();win.className='win'+(s.k?' '+s.k:'');
+  ov.classList.add('on');document.getElementById('x').focus();
+  const cp=document.getElementById('cp');
+  if(cp)cp.onclick=()=>{navigator.clipboard.writeText('nathan.wintroub@gmail.com').then(()=>cp.textContent='Copied',()=>cp.textContent='Select it')};
+}
+function close(){ov.classList.remove('on');if(last)last.focus()}
+document.getElementById('x').onclick=close;
+ov.onclick=e=>{if(e.target===ov)close()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+
+const hot=(label,box,fn)=>{
+  const b=document.createElement('button');b.className='hot';b.setAttribute('aria-label',label);
+  const[x,y,w,h]=box;Object.assign(b.style,{left:x/3.2+'%',top:y/1.8+'%',width:w/3.2+'%',height:h/1.8+'%'});
+  b.innerHTML=`<span>${label}</span>`;b.onclick=fn;scene.appendChild(b);
+};
+Object.entries(S).forEach(([k,s])=>hot(s.label,s.box,()=>open(k)));
+hot('Lamp: lights on/off',[254,50,54,60],()=>{lamp=!lamp;draw()});
+
+const order=[['projects','Projects'],['about','About'],['work','Experience'],['games','Games'],['now','Now'],['contact','Contact']];
+dock.innerHTML=order.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('')+'<button data-k="lamp">Lamp</button>';
+dock.onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(k==='lamp'){lamp=!lamp;draw()}else open(k)};
+
+draw();
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!still)setInterval(()=>{t++;draw()},140);
+}
+</script>
+</body>
+</html>
